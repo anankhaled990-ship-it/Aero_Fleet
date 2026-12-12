@@ -1,0 +1,14 @@
+#pragma once
+
+struct Drone {
+    int id;
+    double battery;
+    double maxPayload;
+    bool available;
+
+    Drone():
+        id(0), battery(0), maxPayload(1), available(false) {}
+
+    Drone(int newId, double newBattery, double newMaxPayload):
+        id(newId), battery(newBattery), maxPayload(newMaxPayload), available(true) {}
+};

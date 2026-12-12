@@ -1,0 +1,45 @@
+#include <iostream>
+#include "fleetmanager"
+using namespace std;
+
+int main() {
+    // Make the manager that holds our drones and packages
+    DroneFleetManager manager;
+
+    //add drones
+    // Drone(id, battery, maxPayload)
+    cout << "--- Adding drones ---" << endl;
+    manager.addDrone(Drone(1, 100, 5));
+    manager.addDrone(Drone(2, 50, 10));
+    manager.addDrone(Drone(3, 20, 2));
+
+    // add packages
+    // Package(id, destination, x, y, weight, priority)
+    cout << "\n--- Adding packages ---" << endl;
+    manager.addPackage(Package(101, "Hospital", 10, 10, 3, 2));
+    manager.addPackage(Package(102, "Airport", 30, 40, 4, 1));
+    manager.addPackage(Package(103, "Warehouse", 5, 5, 8, 3));
+
+    //  dispatch
+    // The most urgent package (smallest priority number) goes first
+    cout << "\n--- Dispatching ---" << endl;
+    manager.dispatchNext();   // package 102 (priority 1)
+    manager.dispatchNext();   // package 101 (priority 2)
+    manager.dispatchNext();   // package 103 is too heavy for the drone left
+
+    // show what happens with bad values
+    cout << "\n--- Bad values ---" << endl;
+    manager.addDrone(Drone(4, 150, 5));                    // battery is over 100
+    manager.addPackage(Package(104, "School", 1, 1, 0, 1)); // weight is 0
+
+    //  taking from an empty queue 
+    cout << "\n--- Empty queue ---" << endl;
+    CustomPriorityQueue emptyQueue;
+    emptyQueue.pop();   
+
+    // dispatching with no packages just prints a message
+    DroneFleetManager emptyManager;
+    emptyManager.dispatchNext();
+
+    return 0;
+}

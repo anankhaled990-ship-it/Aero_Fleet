@@ -1,0 +1,94 @@
+#pragma once
+
+#include <iostream>
+#include "Package"
+using namespace std;
+const int MAX_PACKAGES = 100;
+
+class CustomPriorityQueue {
+private:
+    Package heap[MAX_PACKAGES];
+    int count;
+
+    void bubbleUp(int index) {
+        while (index > 0) {
+            const int parent = (index - 1) / 2;
+            if (heap[index].priority >= heap[parent].priority) {
+                return;
+            }
+
+            Package temp = heap[index];
+            heap[index] = heap[parent];
+            heap[parent] = temp;
+            index = parent;
+        }
+    }
+
+    void bubbleDown(int index) {
+        while (2 * index + 1 < count) {
+            const int left = 2 * index + 1;
+            const int right = 2 * index + 2;
+            int smallest = index;
+
+            if (heap[left].priority < heap[smallest].priority) {
+                smallest = left;
+            }
+            if (right < count && heap[right].priority < heap[smallest].priority) {
+                smallest = right;
+            }
+            if (smallest == index) {
+                return;
+            }
+
+            Package temp = heap[index];
+            heap[index] = heap[smallest];
+            heap[smallest] = temp;
+            index = smallest;
+        }
+    }
+
+public:
+    CustomPriorityQueue() : count(0) {}
+
+    bool isEmpty() const {
+        return count == 0;
+    }
+
+    bool isFull() const {
+        return count == MAX_PACKAGES;
+    }
+
+    void push(const Package& pkg) {
+        if (isFull()) {
+            cout << "Cannot push: the queue is full" <<endl;
+            return;
+        }
+
+        heap[count] = pkg;
+        ++count;
+        bubbleUp(count - 1);
+    }
+
+    Package peek() const {
+        if (isEmpty()) {
+            cout << "Cannot peek: the queue is empty" <<endl;
+            return Package();
+        }
+        return heap[0];
+    }
+
+    Package pop() {
+        if (isEmpty()) {
+            cout << "Cannot pop: the queue is empty" <<endl;
+            return Package();
+        }
+
+        Package top = heap[0];
+        heap[0] = heap[count - 1];
+        --count;
+        if (count > 0) {
+            bubbleDown(0);
+        }
+        return top;
+    }
+};

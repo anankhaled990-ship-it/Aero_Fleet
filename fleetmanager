@@ -1,0 +1,105 @@
+#pragma once
+#include <iostream>
+#include <cmath>
+#include "Drone"
+#include "PriorityQueue"
+using namespace std;
+
+const int MAX_DRONES = 50;
+
+// keeps the drones and the waiting packages, and sends drones out.
+class DroneFleetManager {
+private:
+    Drone drones[MAX_DRONES];     // array of drones
+    int droneCount;               // how many drones are in the array
+    CustomPriorityQueue queue;    // packages waiting most urgent first
+public:
+    // starts with no drones
+    DroneFleetManager() {
+        droneCount = 0;
+    }
+
+    // Add a drone to the fleet
+    void addDrone(Drone drone) {
+        // Check the values first bad drones are not added
+        if (drone.battery < 0 || drone.battery > 100) {
+            cout << "Drone " << drone.id << " rejected: battery must be between 0 and 100" << endl;
+        } else if (drone.maxPayload <= 0) {
+            cout << "Drone " << drone.id << " rejected: max payload must be greater than 0" << endl;
+        } else if (droneCount == MAX_DRONES) {
+            cout << "Fleet is full, cannot add drone " << drone.id << endl;
+        } else {
+            drones[droneCount] = drone;
+            droneCount++;
+            cout << "Added drone " << drone.id << endl;
+        }
+    }
+
+    // add a package to the waiting queue
+    void addPackage(Package pkg) {
+        // check the values first bad packages are not added
+        if (pkg.weight <= 0) {
+            cout << "Package " << pkg.id << " rejected: weight must be greater than 0" << endl;
+        } else if (pkg.priority < 1) {
+            cout << "Package " << pkg.id << " rejected: priority must be 1 or higher" << endl;
+        } else if (queue.isFull()) {
+            cout << "Queue is full, cannot add package " << pkg.id << endl;
+        } else {
+            queue.push(pkg);
+            cout << "Added package " << pkg.id << " (priority " << pkg.priority << ")" << endl;
+        }
+    }
+
+    // try to deliver the most urgent package
+    void dispatchNext() {
+        // nothing to do if no packages are waiting
+        if (queue.isEmpty()) {
+            cout << "No packages waiting." << endl;
+            return;
+        }
+
+        //  look at the most urgent package (doesnt remove it yet)
+        Package pkg = queue.peek();
+
+        // work out how much battery the trip needs.
+        // distance = straight line from (0, 0) to (x, y)
+        // the drone must fly there and back, so we double it
+        double distance = sqrt(pkg.x * pkg.x + pkg.y * pkg.y);
+        double batteryNeeded = distance * 2;
+
+        int bestDrone = -1;
+        for (int i = 0; i < droneCount; i++) {
+            if (drones[i].available && drones[i].maxPayload >= pkg.weight
+                && drones[i].battery >= batteryNeeded
+                && (bestDrone == -1 || drones[i].battery > drones[bestDrone].battery)) {
+                bestDrone = i;
+            }
+        }
+
+        if (bestDrone != -1) {
+            queue.pop();
+            pkg.delivered = true;
+            drones[bestDrone].battery -= batteryNeeded;
+            drones[bestDrone].available = false;
+            cout << "Drone " << drones[bestDrone].id << " is delivering package " << pkg.id
+                 << " to " << pkg.destination << " (battery left: " << drones[bestDrone].battery << ")" << endl;
+            return;
+        }
+
+        // we checked every drone and none could do it,
+        // so the package stays in the queue
+        cout << "No available drone can take package " << pkg.id << " right now. It stays in the queue." << endl;
+    }
+
+    void rechargeDrone(int id) {
+        for (int i = 0; i < droneCount; ++i) {
+            if (drones[i].id == id) {
+                drones[i].battery = 100;
+                drones[i].available = true;
+                cout << "Drone " << id << " recharged at the station." << endl;
+                return;
+            }
+        }
+        cout << "Drone " << id << " not found." << endl;
+    }
+};

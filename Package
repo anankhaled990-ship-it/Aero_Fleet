@@ -1,0 +1,26 @@
+#pragma once
+
+#include <string>
+using namespace std;
+struct Package {
+    int id;
+    string destination;
+    double x;
+    double y;
+    double weight;
+    int priority;
+    bool delivered;
+
+    Package() :
+         id(0), destination(""), x(0), y(0), weight(1), priority(1), delivered(false) {}
+
+    Package(int newId,string newDestination, double newX, double newY,
+             double newWeight, int newPriority):
+          id(newId),
+          destination(newDestination),
+          x(newX),
+          y(newY),
+          weight(newWeight),
+          priority(newPriority),
+          delivered(false) {}
+};

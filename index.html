@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0f19">
+  <title>Aero-Fleet Dispatch Command</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Aero-Fleet Dispatch Command home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3.5 18.7 12l8.8 3.1-8.8 3.2L16 27l-2.7-8.7-8.8-3.2 8.8-3.1L16 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <circle cx="16" cy="15.2" r="2.1" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-name">AERO<span>/</span>FLEET</span>
+      </a>
+      <div class="topbar-center">
+        <span class="live-indicator"><i></i> FLEET SYSTEM ONLINE</span>
+        <span id="state-source" class="source-indicator">LOADING STATE</span>
+      </div>
+      <div class="topbar-clock" aria-label="Local time">
+        <span class="clock-label">LOCAL TIME</span>
+        <time id="clock">--:--:--</time>
+      </div>
+    </header>
+
+    <main>
+      <section class="command-heading">
+        <div>
+          <p class="eyebrow"><span class="eyebrow-line"></span> OPERATIONS / FLEET DISPATCH</p>
+          <h1>AERO-FLEET <span>DISPATCH COMMAND</span></h1>
+          <p class="heading-copy">Priority queue and fleet availability at a glance.</p>
+        </div>
+        <button id="dispatch-button" class="dispatch-button" type="button">
+          <span class="dispatch-icon" aria-hidden="true">↗</span>
+          <span>DISPATCH NEXT PRIORITY</span>
+          <span class="button-shortcut" aria-hidden="true">↵</span>
+        </button>
+      </section>
+
+      <section class="metrics-grid" aria-label="Fleet status counts">
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">TOTAL DRONES</span><span class="metric-index">01</span></div>
+          <div class="metric-bottom"><strong id="total-drones" class="metric-value">0</strong><span class="metric-note">IN REGISTRY</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">AVAILABLE DRONES</span><span class="metric-index green">02</span></div>
+          <div class="metric-bottom"><strong id="available-drones" class="metric-value green">0</strong><span class="metric-note"><i class="tiny-dot green-dot"></i> READY FOR DISPATCH</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">QUEUED PACKAGES</span><span class="metric-index amber">03</span></div>
+          <div class="metric-bottom"><strong id="queued-packages" class="metric-value">0</strong><span class="metric-note">AWAITING PRIORITY</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span class="metric-label">DELIVERED PACKAGES</span><span class="metric-index cyan">04</span></div>
+          <div class="metric-bottom"><strong id="delivered-packages" class="metric-value cyan">0</strong><span class="metric-note">DISPATCH COMPLETED</span></div>
+        </article>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="panel queue-panel" aria-labelledby="queue-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">01 / PRIORITY MANAGEMENT</p>
+              <h2 id="queue-title">Priority Queue <span class="heap-tag">MIN-HEAP</span></h2>
+            </div>
+            <span id="queue-size" class="panel-count mono">00 PACKAGES</span>
+          </div>
+          <div class="queue-columns" aria-hidden="true">
+            <span>PACKAGE / DESTINATION</span><span>PRIORITY</span><span>WEIGHT</span><span>BATTERY REQUIRED</span>
+          </div>
+          <div id="queue-list" class="queue-list" aria-live="polite"></div>
+          <div class="queue-footer">
+            <span class="legend-dot critical-dot"></span><span>CRITICAL</span>
+            <span class="legend-dot amber-dot"></span><span>HIGH</span>
+            <span class="legend-dot neutral-dot"></span><span>STANDARD</span>
+            <span class="queue-rule">LOWER NUMBER = HIGHER URGENCY</span>
+          </div>
+        </section>
+
+        <section class="panel fleet-panel" aria-labelledby="fleet-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">02 / RECHARGE STATION</p>
+              <h2 id="fleet-title">Drone Fleet <span class="fleet-live"><i></i> LIVE</span></h2>
+            </div>
+            <span id="fleet-size" class="panel-count mono">00 UNITS</span>
+          </div>
+          <div class="fleet-columns" aria-hidden="true">
+            <span>DRONE ID</span><span>BATTERY / MAX PAYLOAD</span>
+          </div>
+          <div id="fleet-list" class="fleet-list" aria-live="polite"></div>
+        </section>
+
+        <section class="panel forms-panel" aria-labelledby="enroll-title">
+          <div class="panel-heading compact-heading">
+            <div>
+              <p class="eyebrow">03 / FLEET &amp; PACKAGE INTAKE</p>
+              <h2 id="enroll-title">Register &amp; Enqueue</h2>
+            </div>
+            <span class="intake-mark" aria-hidden="true">+</span>
+          </div>
+          <div class="forms-grid">
+            <form id="drone-form" class="entry-form">
+              <div class="form-title"><span class="form-symbol drone-symbol">D</span><h3>Add Drone</h3></div>
+              <label for="drone-id">DRONE ID</label>
+              <input id="drone-id" name="id" type="number" step="any" placeholder="e.g. 04" required>
+              <div class="input-pair">
+                <div><label for="drone-battery">BATTERY (%)</label><input id="drone-battery" name="battery" type="number" step="any" placeholder="100" required></div>
+                <div><label for="drone-payload">MAX PAYLOAD (KG)</label><input id="drone-payload" name="maxPayload" type="number" step="any" placeholder="5" required></div>
+              </div>
+              <button class="form-submit" type="submit">ADD DRONE <span>+</span></button>
+            </form>
+
+            <form id="package-form" class="entry-form">
+              <div class="form-title"><span class="form-symbol package-symbol">P</span><h3>Add Package</h3></div>
+              <label for="package-id">PACKAGE ID</label>
+              <input id="package-id" name="id" type="number" step="1" placeholder="e.g. 104" required>
+              <label for="package-destination">DESTINATION</label>
+              <input id="package-destination" name="destination" type="text" placeholder="Delivery destination" required>
+              <div class="input-triple">
+                <div><label for="package-x">X</label><input id="package-x" name="x" type="number" step="any" placeholder="0" required></div>
+                <div><label for="package-y">Y</label><input id="package-y" name="y" type="number" step="any" placeholder="0" required></div>
+                <div><label for="package-weight">WEIGHT (KG)</label><input id="package-weight" name="weight" type="number" step="any" placeholder="1" required></div>
+              </div>
+              <label for="package-priority">PRIORITY <span class="label-hint">1 = HIGHEST URGENCY</span></label>
+              <input id="package-priority" name="priority" type="number" step="any" placeholder="1" required>
+              <button class="form-submit package-submit" type="submit">ADD TO QUEUE <span>+</span></button>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel log-panel" aria-labelledby="log-title">
+          <div class="panel-heading compact-heading">
+            <div>
+              <p class="eyebrow">04 / DISPATCH ACTIVITY</p>
+              <h2 id="log-title">Event Log <span class="terminal-mark">_</span></h2>
+            </div>
+            <span class="log-status"><i></i> TERMINAL</span>
+          </div>
+          <div id="event-log" class="event-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+          <div class="log-footer"><span>FLEET DISPATCH MANAGER</span><span id="log-clock">--:--:--</span></div>
+        </section>
+      </div>
+
+      <section class="panel analytics-panel" aria-labelledby="analytics-title">
+        <div class="panel-heading compact-heading">
+          <div>
+            <p class="eyebrow">05 / CURRENT ARRAY SNAPSHOT</p>
+            <h2 id="analytics-title">Fleet Analytics</h2>
+          </div>
+          <span class="analytics-live"><i></i> LIVE DATA</span>
+        </div>
+        <div class="analytics-content">
+          <article class="analytics-stat">
+            <span class="analytics-label">AVERAGE BATTERY</span>
+            <strong id="average-battery" class="analytics-value green">--</strong>
+            <span class="analytics-caption">ALL REGISTERED DRONES</span>
+          </article>
+          <article class="analytics-stat">
+            <span class="analytics-label">QUEUED WEIGHT</span>
+            <strong id="queued-weight" class="analytics-value">0 <small>KG</small></strong>
+            <span class="analytics-caption">PACKAGES AWAITING DISPATCH</span>
+          </article>
+          <article class="analytics-stat">
+            <span class="analytics-label">HIGHEST QUEUED URGENCY</span>
+            <strong id="highest-urgency" class="analytics-value red">--</strong>
+            <span class="analytics-caption">LOWER PRIORITY NUMBER = HIGHER URGENCY</span>
+          </article>
+          <div class="priority-analytics">
+            <div class="analytics-chart-heading">
+              <span class="analytics-label">QUEUE PRIORITY MIX</span>
+              <span id="analytics-package-count" class="analytics-caption">0 PACKAGES</span>
+            </div>
+            <div id="priority-breakdown" class="priority-breakdown" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer">
+      <span>AERO-FLEET <span class="footer-divider">/</span> PRIORITY DISPATCH SYSTEM</span>
+      <span>QUEUE CAPACITY <b>100</b> <span class="footer-divider">·</span> FLEET CAPACITY <b>50</b></span>
+    </footer>
+  </div>
+</body>
+</html>
