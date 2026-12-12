@@ -78,16 +78,3 @@ If no drone is eligible, the package remains in the queue.
 | `app.js` | Browser heap, dispatch logic, validation, and rendering |
 | `.vscode/launch.json` | VS Code browser configuration |
 
-## Run the Connected Dashboard
-
-Build and start the C++ API from the project folder:
-
-```bash
-g++ -std=c++11 -x c++ api.cpp -o api.exe -lws2_32
-.\api.exe
-```
-
-Keep the API running, then open `index.html` in your browser. The dashboard's
-dispatch, drone, package, and recharge actions will call the C++ backend.
-
-The dashboard includes queue and fleet views, registration forms, dispatch controls, recharge actions, analytics, and an event log.
